@@ -1,4 +1,4 @@
-import { $, animateIn, debounce, el } from '../core/dom.js';
+import { $, animateIn, debounce, el, prefersReducedMotion } from '../core/dom.js';
 import { fromParam, label, today, toParam } from '../core/dates.js';
 import { fetchDay } from '../api/history.js';
 import { createDateControls } from '../components/dateControls.js';
@@ -43,6 +43,44 @@ function updateChrome() {
 
 /* ---------- rendering ---------- */
 
+/** The most-mentioned article names in the current list: what people are likely to type. */
+function suggestions(list) {
+  const count = new Map();
+  for (const it of list) {
+    for (const p of it.pages || []) {
+      const name = p.normalizedtitle || p.title;
+      if (name) count.set(name, (count.get(name) || 0) + 1);
+    }
+    if (Number.isInteger(it.year)) count.set(String(it.year), (count.get(String(it.year)) || 0) + 1);
+  }
+  return [...count].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 14).map(([name]) => name);
+}
+
+/** Fade timeline groups in as they scroll into view. Anything still hidden after a few seconds is shown anyway. */
+let revealer = null;
+function reveal(root) {
+  revealer?.disconnect();
+  const groups = [...root.querySelectorAll('.grp')];
+  if (prefersReducedMotion() || !('IntersectionObserver' in window) || !groups.length) return;
+  revealer = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        e.target.classList.add('in');
+        revealer.unobserve(e.target);
+      }
+    },
+    { rootMargin: '0px 0px -8% 0px', threshold: 0.05 },
+  );
+  groups.forEach((g, i) => {
+    if (i < 2) return; // the first screenful is always there
+    g.classList.add('rv');
+    revealer.observe(g);
+  });
+  setTimeout(() => groups.forEach((g) => g.classList.add('in')), 4000);
+}
+
+
 function render(animate = false) {
   if (!state.data) return;
   updateChrome();
@@ -63,6 +101,8 @@ function render(animate = false) {
   const q = state.q.trim();
   $('resMeta').textContent = !total ? '0 entries' : q ? `${shown} of ${total} entries match “${q}”` : `${total} entries from Wikipedia`;
   results.replaceChildren(node);
+  rail.setSuggestions(suggestions(state.data[state.type] || []));
+  reveal(node);
   if (animate) animateIn(node);
 }
 
@@ -133,8 +173,15 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
+document.querySelector('.nav-search')?.addEventListener('click', (e) => {
+  e.preventDefault(); // already here: no reload, just jump to the search box
+  rail.focusSearch();
+  $('q').scrollIntoView({ block: 'center', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+});
+
 controls.set(state.date);
 load();
+if (params.get('focus') === 'search') rail.focusSearch();
 
 /* ---------- 3D dial: loaded on its own so the page works even if WebGL or three.js is unavailable ---------- */
 

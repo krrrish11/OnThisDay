@@ -6,6 +6,10 @@ export function createCategoryRail({ types, onType, onSearch, onSort }) {
   const tabs = $('tabs');
   const search = $('q');
   const sort = $('sort');
+  const list = el('datalist');
+  list.id = 'qSuggest';
+  search.setAttribute('list', 'qSuggest');
+  search.after(list);
 
   for (const [key, label] of Object.entries(types)) {
     const b = el('button', 'tab');
@@ -36,6 +40,10 @@ export function createCategoryRail({ types, onType, onSearch, onSort }) {
       sort.hidden = !visible;
       sort.textContent = asc ? 'Oldest first' : 'Newest first';
       sort.setAttribute('aria-label', `Sorted ${asc ? 'oldest' : 'newest'} first. Change order.`);
+    },
+    /** Names that appear in the current list, offered as the visitor types. */
+    setSuggestions(words) {
+      list.replaceChildren(...words.map((w) => new Option(w)));
     },
     setQuery(q) {
       search.value = q;

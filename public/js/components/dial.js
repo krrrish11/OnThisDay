@@ -1,7 +1,7 @@
-/* 3D dial (Three.js) — Glacier colourway, adapted from the Discus watch.
+/* 3D dial (Three.js) — ivory and red colourway, adapted from the Discus watch.
    Three rotating discs: outer ring = day, middle disc = month, centre = day of the year.
    createDial() throws if WebGL is unavailable; the caller shows a fallback. */
-/* ============ 3D dial (Three.js) — Glacier colourway, adapted from the Discus watch ============ */
+/* ============ 3D dial (Three.js) — ivory and red colourway, adapted from the Discus watch ============ */
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
@@ -16,11 +16,11 @@ const STEP_DAY = 360 / 31, STEP_MONTH = 360 / 12, STEP_YEAR = 360 / 366;
 /* Geometry (world units). z = height of each disc's top face. */
 const D = { base: 2.9, ringIn: 1.62, ringOut: 2.65, ringTop: .14, midR: 1.46, midTop: .30, ctrR: .62, ctrTop: .46 };
 
-/* Glacier — ice-white faces, with the blue centre disc as the one bold element */
+/* Ivory faces with brushed metal edges, and the red centre disc as the one bold element */
 const P = {
-  base: '#9fb0ba', ring: '#dfe7ec', mid: '#f1f5f7',
-  ctr: '#2f6b94', ctrInk: '#f3f7fa',
-  ink: '#14222c', hair: '#2f6b94', metal: '#cfd5da', pin: '#24587c',
+  base: '#b4a993', ring: '#ece5d4', mid: '#f7f2e6',
+  ctr: '#b3262c', ctrInk: '#fbf5e8',
+  ink: '#1d1a16', hair: '#b3262c', metal: '#d8d0bf', pin: '#8c1b21',
 };
 
 
@@ -28,17 +28,18 @@ export function createDial({ canvas, date: initialDate, onScrub, onCommit }) {
 const stage = canvas;
 const wrap = stage.parentElement;
 const RM = matchMedia('(prefers-reduced-motion: reduce)');
+const COARSE = matchMedia('(pointer: coarse)').matches;   // phones and tablets get a lighter render
 
 const renderer = new THREE.WebGLRenderer({canvas: stage, antialias: true, alpha: true, powerPreference: 'high-performance'});
 renderer.setClearColor(0x000000, 0);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.NeutralToneMapping;
-renderer.shadowMap.enabled = true;
+renderer.shadowMap.enabled = !COARSE;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const scene = new THREE.Scene();
 scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture;
-scene.environmentIntensity = .55;                                  // soft fill only — no mirror glare
+scene.environmentIntensity = COARSE ? .6 : .8;                    // enough reflection to read as metal, still no mirror glare
 const camera = new THREE.PerspectiveCamera(28, 1, .1, 100);
 const watch = new THREE.Group();
 scene.add(watch);
@@ -139,7 +140,7 @@ function paintMid(){    // middle disc: month
   }
   return cv;
 }
-function paintCtr(){    // centre: a blue sunburst, one tick per day of the year
+function paintCtr(){    // centre: a red sunburst, one tick per day of the year
   const S = 1024, R = D.ctrR, k = S / (2 * R), c = S / 2, rand = rng(53);
   const [cv, ctx] = makeCanvas(S);
   ctx.fillStyle = P.ctr; ctx.fillRect(0, 0, S, S);
@@ -162,11 +163,11 @@ function paintCtr(){    // centre: a blue sunburst, one tick per day of the year
 /* ---------- materials: matte, no clearcoat, no glass ---------- */
 const mat = (extra) => new THREE.MeshStandardMaterial({roughness: .7, metalness: .05, ...extra});
 const mats = {
-  base: mat({roughness: .8}), ring: mat({roughness: .65}), mid: mat({roughness: .65}),
-  ctr: mat({roughness: .55, metalness: .35}),
-  edge: new THREE.MeshStandardMaterial({color: P.metal, metalness: .5, roughness: .45, side: THREE.DoubleSide}),
-  pin: new THREE.MeshStandardMaterial({color: P.pin, metalness: .8, roughness: .35}),
-  cas: new THREE.MeshStandardMaterial({color: P.metal, metalness: .45, roughness: .5, side: THREE.DoubleSide}),
+  base: mat({roughness: .5, metalness: .55}), ring: mat({roughness: .42, metalness: .3}), mid: mat({roughness: .45, metalness: .25}),
+  ctr: mat({roughness: .38, metalness: .55}),
+  edge: new THREE.MeshStandardMaterial({color: P.metal, metalness: .9, roughness: .26, side: THREE.DoubleSide}),
+  pin: new THREE.MeshStandardMaterial({color: P.pin, metalness: .9, roughness: .3}),
+  cas: new THREE.MeshStandardMaterial({color: P.metal, metalness: .85, roughness: .3, side: THREE.DoubleSide}),
 };
 ['base','ring','mid','ctr'].forEach(k => { mats[k].shadowSide = THREE.DoubleSide; });
 const tex = {paint: {base: paintBase, ring: paintRing, mid: paintMid, ctr: paintCtr}};
@@ -320,7 +321,7 @@ document.addEventListener('pointerleave', () => { tilt.x = tilt.y = 0; wake(); }
 /* ---------- sizing + render-on-demand ---------- */
 function fit(){
   const w = wrap.clientWidth, h = wrap.clientHeight;
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, COARSE ? 1.5 : 2));
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
   camera.position.z = 3.95 / Math.tan(camera.fov * DEG / 2);

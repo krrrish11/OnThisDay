@@ -18,3 +18,10 @@ const browser = createNoteBrowser({
 
 const filters = createFilterBar({ onChange: (f) => browser.show(f) });
 browser.show(filters.read());
+
+// "/" jumps to the search box, like on Explore
+document.addEventListener('keydown', (e) => {
+  if (e.key !== '/' || e.altKey || e.ctrlKey || e.metaKey || e.target.closest('input,select,textarea')) return;
+  e.preventDefault();
+  $('q').focus();
+});

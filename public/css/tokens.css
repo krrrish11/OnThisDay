@@ -1,20 +1,22 @@
-/* Design tokens — Glacier */
+/* Design tokens: warm ivory paper, ink, one editorial red */
 :root{
-  --background:#e7eef2;
-  --surface:#f6f9fb;
-  --surface-elevated:#ffffff;
-  --text:#14222c;
-  --text-muted:#3d505c;
-  --accent:#2f6b94;
-  --accent-deep:#24587c;
-  --accent-secondary:#7f95a3;
-  --danger:#a23b3b;
-  --border:rgba(20,34,44,.14);
-  --border-strong:rgba(20,34,44,.3);
-  --shadow:0 16px 32px -22px rgba(20,34,44,.45);
+  --background:#f4efe4;
+  --surface:#faf6ec;
+  --surface-elevated:#fffdf7;
+  --text:#1d1a16;
+  --text-muted:#56524a;
+  --accent:#b3262c;
+  --accent-deep:#8c1b21;
+  --accent-secondary:#a39b8b;
+  --danger:#9a3b0a;
+  --border:rgba(29,26,22,.16);
+  --border-strong:rgba(29,26,22,.34);
+  --shadow:0 1px 0 rgba(29,26,22,.05),0 16px 30px -24px rgba(29,26,22,.5);
   --serif:'Fraunces',Georgia,'Times New Roman',serif;
+  --sans:Inter,system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
   --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
-  --chrome:#dbe5eb;
+  --chrome:#ebe3d2;
+  --radius:2px;
   --bar:72px;
   --stick:var(--bar);
   --ease:cubic-bezier(.22,.8,.3,1);

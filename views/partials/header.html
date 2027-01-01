@@ -2,13 +2,15 @@
 <header class="site-header">
   <div class="site-header-in">
     <a class="wordmark" href="/" aria-label="On This Day, home">
-      <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><circle cx="16" cy="17" r="11" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="16" cy="17" r="6" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".55"/><circle cx="16" cy="17" r="2.4" fill="#2f6b94"/><path d="M16 1.5l-2.6 4.2h5.2z" fill="#2f6b94"/></svg>
+      <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><circle cx="16" cy="17" r="11" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="16" cy="17" r="6" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".55"/><circle cx="16" cy="17" r="2.4" fill="#b3262c"/><path d="M16 1.5l-2.6 4.2h5.2z" fill="#b3262c"/></svg>
       <span>On This Day</span>
     </a>
-    <nav class="site-nav" aria-label="Main">
+    <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="siteNav"><span class="vh">Menu</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="site-nav" id="siteNav" aria-label="Main">
       <ul>
         <li><a href="/" {{current:index}}>Explore</a></li>
         <li><a href="/wall" {{current:wall}}>Wall</a></li>
+        <li><a href="/?focus=search" class="nav-search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg>Search</a></li>
         <li class="nav-about"><a href="/about" {{current:about}}>About</a></li>
         <li><a class="nav-add" href="/add" {{current:add}}><span class="long">Add a note</span><span class="short">Add</span></a></li>
         <li id="navAccount"><a href="/login" {{current:login}}>Log in</a></li>

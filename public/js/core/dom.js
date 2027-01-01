@@ -57,3 +57,25 @@ export function debounce(fn, ms) {
     t = setTimeout(() => fn(...args), ms);
   };
 }
+
+/** Wikimedia thumbnails encode their width in the file name; ask for a bigger one (falls back to the original URL on error). */
+export function bigImageUrl(url, width = 900) {
+  return url ? url.replace(/\/(\d{2,4})px-([^/]+)$/, `/${width}px-$2`) : url;
+}
+
+/** The Commons/Wikipedia file page an image came from, so every picture can credit its source. */
+export function imageSourcePage(url) {
+  try {
+    const u = new URL(url);
+    const parts = u.pathname.split('/');
+    let name = parts[parts.length - 1];
+    if (u.pathname.includes('/thumb/')) name = parts[parts.length - 2];
+    else name = name.replace(/^\d+px-/, '');
+    name = decodeURIComponent(name);
+    if (!name) return null;
+    const host = u.pathname.includes('/wikipedia/commons/') ? 'commons.wikimedia.org' : 'en.wikipedia.org';
+    return `https://${host}/wiki/File:${encodeURIComponent(name)}`;
+  } catch {
+    return null;
+  }
+}

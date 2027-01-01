@@ -62,6 +62,17 @@ export function weekdayName({ m, d }, year) {
   return t.toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' });
 }
 
+/** "Tuesday, 22 December 2026" and "Day 356 of 365" for a month/day in the current year. Feb 29 in a common year has no such date. */
+export function fullDateInYear({ m, d }, year = new Date().getFullYear()) {
+  const t = new Date(Date.UTC(2000, m - 1, d));
+  t.setUTCFullYear(year);
+  if (t.getUTCMonth() !== m - 1) return { text: `${label({ m, d })} falls only in leap years`, doy: null };
+  const leap = new Date(Date.UTC(year, 1, 29)).getUTCMonth() === 1;
+  const doy = Math.round((t - Date.UTC(year, 0, 1)) / 86400000) + 1;
+  const text = t.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  return { text, doy, total: leap ? 366 : 365 };
+}
+
 /** Link to an entry's details page. `index` is its position in the API list for that date and type. */
 export function entryHref(date, type, index, year) {
   const p = new URLSearchParams({ date: toParam(date), type, i: String(index) });

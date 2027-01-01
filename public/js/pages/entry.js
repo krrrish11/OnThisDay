@@ -1,4 +1,4 @@
-import { $, el, animateIn, safeImageUrl, safePageUrl } from '../core/dom.js';
+import { $, el, animateIn, bigImageUrl, imageSourcePage, safeImageUrl, safePageUrl } from '../core/dom.js';
 import { entryHref, fmtYear, fromParam, label, today, toParam, weekdayName, yearsAgo } from '../core/dates.js';
 import { icon } from '../core/icons.js';
 import { fetchDay } from '../api/history.js';
@@ -142,6 +142,40 @@ function sameYear(data, entry) {
   return sec;
 }
 
+/** Full-width picture for the entry, with links that credit where it came from. */
+function leadImage(entry) {
+  const page = (entry.pages || []).find((p) => safeImageUrl(p.thumbnail));
+  if (!page) return null;
+  const original = safeImageUrl(page.thumbnail);
+  const big = safeImageUrl(bigImageUrl(original, 1200)) || original;
+  const title = page.normalizedtitle || page.title;
+  const fig = el('figure', 'e-lead');
+  const frame = el('div', 'e-lead-img');
+  const img = new Image();
+  img.src = big;
+  img.alt = title;
+  img.decoding = 'async';
+  img.addEventListener('error', () => {
+    if (img.src !== original) img.src = original;
+    else fig.remove();
+  });
+  frame.append(img);
+  const cap = el('figcaption');
+  cap.append(`${title}. Image: `);
+  const fileUrl = imageSourcePage(original);
+  const link = (text, href) => {
+    const a = el('a', null, text);
+    a.href = href;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    return a;
+  };
+  if (fileUrl) cap.append(link('source file and licence', fileUrl), ' · ');
+  cap.append(link('article on Wikipedia', safePageUrl(page.url) || `https://en.wikipedia.org/wiki/${encodeURIComponent(page.title)}`));
+  fig.append(frame, cap);
+  return fig;
+}
+
 function shareBlock(entry) {
   const box = el('div', 'share');
   const status = el('span', 'status');
@@ -250,7 +284,7 @@ function render(data, found) {
   cc.rel = 'noopener';
   attrib.append(cc, '.');
 
-  frag.append(head, grid, nav.wrap, attrib);
+  frag.append(head, ...[leadImage(entry)].filter(Boolean), grid, nav.wrap, attrib);
   root.replaceChildren(frag);
   done();
   animateIn(frag);
@@ -291,3 +325,17 @@ async function load() {
 }
 
 load();
+
+/* reading progress bar */
+const bar = $('readBar');
+if (bar) {
+  let tick = false;
+  const update = () => {
+    tick = false;
+    const max = document.documentElement.scrollHeight - innerHeight;
+    bar.style.transform = `scaleX(${max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0})`;
+  };
+  addEventListener('scroll', () => !tick && ((tick = true), requestAnimationFrame(update)), { passive: true });
+  addEventListener('resize', update);
+  update();
+}

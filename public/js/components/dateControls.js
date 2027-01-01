@@ -1,5 +1,5 @@
 import { $, prefersReducedMotion } from '../core/dom.js';
-import { MONTHS, MONTH_ABBR, daysIn, shift, today } from '../core/dates.js';
+import { MONTHS, MONTH_ABBR, daysIn, fullDateInYear, shift, today } from '../core/dates.js';
 
 /**
  * The month/day menus, previous/next/today buttons, and every place the chosen date is shown
@@ -21,18 +21,20 @@ export function createDateControls({ onCommit }) {
 
   const get = () => ({ m: Number(monthSel.value), d: Number(daySel.value) });
 
-  function show({ m, d }) {
-    const num = $('dnum');
-    const changed = num.textContent !== String(d);
-    $('mname').textContent = MONTHS[m - 1];
-    num.textContent = d;
-    $('miniDate').textContent = `${MONTH_ABBR[m - 1]} ${d}`;
-    if (changed && !prefersReducedMotion() && num.animate) {
-      num.animate([{ opacity: 0.2, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], {
-        duration: 380,
-        easing: 'cubic-bezier(.22,.8,.3,1)',
-      });
+  const swap = (node, text) => {
+    if (node.textContent === text) return;
+    node.textContent = text;
+    if (!prefersReducedMotion() && node.animate) {
+      node.animate([{ opacity: 0.15, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.22,.8,.3,1)' });
     }
+  };
+
+  function show({ m, d }) {
+    swap($('mname'), MONTHS[m - 1]);
+    swap($('dnum'), String(d));
+    const full = fullDateInYear({ m, d });
+    swap($('fulldate'), full.doy ? `${full.text} · Day ${full.doy} of ${full.total}` : full.text);
+    $('miniDate').textContent = `${MONTH_ABBR[m - 1]} ${d}`;
   }
 
   /** Programmatic update (no commit). */
